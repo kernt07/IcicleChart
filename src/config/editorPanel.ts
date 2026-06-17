@@ -1,0 +1,195 @@
+import { client, type CustomPluginConfigOptions } from '@sigmacomputing/plugin';
+import { LABEL_ALIGNMENT_OPTIONS, ORIENTATION_OPTIONS } from '../lib/chartFormat';
+import { MAX_HIERARCHY_LEVELS } from '../lib/types';
+
+const levelOptions = ['All', ...Array.from({ length: MAX_HIERARCHY_LEVELS }, (_, i) => String(i + 1))];
+
+const filterVariables = Array.from({ length: MAX_HIERARCHY_LEVELS }, (_, i) => ({
+  name: `filterLevel${i + 1}`,
+  type: 'variable' as const,
+  label: `Level ${i + 1} filter control`,
+  allowedTypes: ['text' as const],
+  source: 'filtering',
+})) as CustomPluginConfigOptions[];
+
+client.config.configureEditorPanel([
+  {
+    name: 'source',
+    type: 'element',
+    label: 'Data source',
+  },
+  {
+    name: 'hierarchy',
+    type: 'column',
+    source: 'source',
+    allowMultiple: true,
+    label: 'Hierarchy levels (top → bottom)',
+  },
+  {
+    name: 'value',
+    type: 'column',
+    source: 'source',
+    allowMultiple: false,
+    allowedTypes: ['number', 'integer'],
+    label: 'Size metric',
+  },
+  {
+    name: 'colorBy',
+    type: 'column',
+    source: 'source',
+    allowMultiple: false,
+    label: 'Color by (optional)',
+  },
+  {
+    name: 'colorScaleMode',
+    type: 'dropdown',
+    values: ['auto', 'categorical', 'continuous'],
+    defaultValue: 'auto',
+    label: 'Color scale type',
+  },
+  {
+    name: 'sequentialScheme',
+    type: 'dropdown',
+    values: ['blues', 'oranges', 'reds', 'greens', 'purples', 'viridis'],
+    defaultValue: 'blues',
+    label: 'Continuous color scheme',
+  },
+
+  { type: 'group', name: 'display', label: 'Display' },
+  {
+    name: 'maxLevels',
+    type: 'dropdown',
+    source: 'display',
+    values: levelOptions,
+    defaultValue: 'All',
+    label: 'Visible levels from selection',
+  },
+  {
+    name: 'orientation',
+    type: 'dropdown',
+    source: 'display',
+    values: [...ORIENTATION_OPTIONS],
+    defaultValue: 'Top down',
+    label: 'Orientation',
+  },
+  {
+    name: 'sortBy',
+    type: 'dropdown',
+    source: 'display',
+    values: ['value-desc', 'value-asc', 'name', 'data-order'],
+    defaultValue: 'value-desc',
+    label: 'Sort siblings by',
+  },
+  {
+    name: 'showLabels',
+    type: 'toggle',
+    source: 'display',
+    defaultValue: true,
+    label: 'Show labels',
+  },
+  {
+    name: 'selectedPath',
+    type: 'url-parameter',
+  },
+  {
+    name: 'onCellSelect',
+    type: 'action-trigger',
+    label: 'Cell selected',
+  } as CustomPluginConfigOptions,
+
+  { type: 'group', name: 'formatting', label: 'Formatting' },
+  {
+    name: 'bandHeightMode',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['auto', 'fixed'],
+    defaultValue: 'auto',
+    label: 'Row height',
+  },
+  {
+    name: 'bandHeight',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['24', '32', '40', '48', '56', '64', '80', '96'],
+    defaultValue: '40',
+    label: 'Fixed row height (px)',
+  },
+  {
+    name: 'bandAlignment',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['start', 'center', 'end'],
+    defaultValue: 'start',
+    label: 'Band alignment',
+  },
+  {
+    name: 'cellPadding',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['0', '1', '2', '4'],
+    defaultValue: '0',
+    label: 'Cell gap (px)',
+  },
+  {
+    name: 'valueFormat',
+    type: 'text',
+    source: 'formatting',
+    label: 'Size metric format',
+    placeholder: '$.3~s',
+    defaultValue: '$.3~s',
+  },
+  {
+    name: 'colorFormat',
+    type: 'text',
+    source: 'formatting',
+    label: 'Color metric format',
+    placeholder: 'Leave blank to match size metric',
+  },
+  {
+    name: 'strokeWidth',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['0', '0.5', '1', '2'],
+    defaultValue: '0.5',
+    label: 'Border width (px)',
+  },
+  {
+    name: 'fillOpacity',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['0.6', '0.75', '0.85', '1'],
+    defaultValue: '0.85',
+    label: 'Fill opacity',
+  },
+  {
+    name: 'labelMinWidth',
+    type: 'dropdown',
+    source: 'formatting',
+    values: ['24', '36', '48', '64', '80'],
+    defaultValue: '36',
+    label: 'Min label width (px)',
+  },
+  {
+    name: 'labelAlignment',
+    type: 'dropdown',
+    source: 'formatting',
+    values: [...LABEL_ALIGNMENT_OPTIONS],
+    defaultValue: 'Middle left',
+    label: 'Label alignment',
+  },
+
+  { type: 'group', name: 'filtering', label: 'Table filtering' },
+  ...filterVariables,
+  {
+    name: 'clearFilterControlLinks',
+    type: 'checkbox',
+    source: 'filtering',
+    defaultValue: false,
+    label: 'Clear all filter control links',
+  },
+  {
+    name: 'resetDrill',
+    type: 'action-effect',
+    label: 'Reset drill (workbook action)',
+  } as CustomPluginConfigOptions,
+]);
